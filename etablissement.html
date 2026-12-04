@@ -204,6 +204,10 @@
     mediasEnCours = [];
     contenu.innerHTML = `
       <div class="pub">
+        <h3>📋 Mes missions</h3>
+        <div id="liste-missions"></div>
+      </div>
+      <div class="pub">
         <h3>Publier une mission</h3>
         <div class="champ"><label class="label">📅 Date</label><input class="field" id="m-date" type="date"></div>
         <div class="ligne">
@@ -225,8 +229,7 @@
         <div style="text-align:right;font-size:12px;color:var(--gris)" id="m-note-cpt">0 / 500</div>
       </div>
       <button class="btn btn-primaire btn-block btn-sm" onclick="publierMission()" style="margin-top:12px">Publier</button>
-      </div>
-      <div id="liste-missions"></div>`;
+      </div>`;
     chargerMissions();
   }
 
