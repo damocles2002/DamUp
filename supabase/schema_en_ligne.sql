@@ -3377,6 +3377,26 @@ begin
   );
 end; $function$;
 
+CREATE OR REPLACE FUNCTION public.supprimer_mission(p_mission uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  v_est_owner boolean;
+begin
+  -- seul le propriétaire (ou un admin) peut supprimer
+  select exists (select 1 from public.missions where id = p_mission and etablissement_id = auth.uid())
+    into v_est_owner;
+  if not v_est_owner and not public.is_admin() then
+    raise exception 'Mission introuvable ou suppression non autorisée.';
+  end if;
+  -- supprimer les candidatures liées, puis la mission
+  delete from public.candidatures where mission_id = p_mission;
+  delete from public.missions where id = p_mission;
+end; $function$;
+
 CREATE OR REPLACE FUNCTION public.taches_auto()
  RETURNS void
  LANGUAGE plpgsql
@@ -4315,6 +4335,11 @@ CREATE TRIGGER controle_signalement BEFORE INSERT ON public.signalements FOR EAC
 -- stats_hotesses_semaine -> authenticated (EXECUTE)
 -- stats_hotesses_semaine -> postgres (EXECUTE)
 -- stats_hotesses_semaine -> service_role (EXECUTE)
+-- supprimer_mission -> PUBLIC (EXECUTE)
+-- supprimer_mission -> anon (EXECUTE)
+-- supprimer_mission -> authenticated (EXECUTE)
+-- supprimer_mission -> postgres (EXECUTE)
+-- supprimer_mission -> service_role (EXECUTE)
 -- taches_auto -> postgres (EXECUTE)
 -- taches_auto -> service_role (EXECUTE)
 -- traduire -> PUBLIC (EXECUTE)
