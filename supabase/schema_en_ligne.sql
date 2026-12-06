@@ -280,7 +280,8 @@ create table public.missions (
   "statut" text NOT NULL DEFAULT 'ouverte'::text,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "places_restantes" integer,
-  "note" text
+  "note" text,
+  "type" text
 );
 
 -- TABLE notifications

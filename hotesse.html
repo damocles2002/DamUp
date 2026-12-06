@@ -179,7 +179,7 @@
       .order("date", { ascending: true });
     if (error) { liste.innerHTML = '<div class="vide">Erreur de chargement.</div>'; return; }
     // filtre côté client (fiable, contrairement au filtre serveur sur relation imbriquée)
-    const missions = filtre ? (toutes || []).filter(m => m.etablissements?.type === filtre) : (toutes || []);
+    const missions = filtre ? (toutes || []).filter(m => (m.type || m.etablissements?.type) === filtre) : (toutes || []);
     document.getElementById("sous-salut").textContent = missions.length + " mission(s) disponible(s).";
 
     if (!missions.length) { liste.innerHTML = '<div class="vide">Aucune mission pour le moment.<br>Reviens bientôt ✨</div>'; return; }
@@ -187,7 +187,7 @@
     liste.innerHTML = missions.map(m => {
       const e = m.etablissements;
       const offres = (m.articles_offerts || []).map(a => `<span>${ICONES[a]||"•"} ${LIBELLES_ARTICLES[a]||a}</span>`).join("");
-      const couverture = `${TYPES[e?.type]||"📍"}`;
+      const couverture = `${TYPES[m.type || e?.type]||"📍"}`;
       return `
       <div class="mission" onclick="ouvrirMission('${m.id}')">
         <div class="corps">
