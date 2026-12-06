@@ -1605,16 +1605,16 @@ begin
         raise exception 'Changement de statut non autorisé.';
       end if;
       if new.statut = 'acceptee' then
-        if v_debut <= now() then raise exception 'La mission a déjà commencé.'; end if;
         select count(*) into v_pris from public.candidatures
          where mission_id = new.mission_id and id <> new.id
            and statut in ('acceptee', 'confirmee') and not annulation;
         if v_pris >= v_m.nb_hotesses then
           raise exception 'Toutes les places de cette mission sont déjà prises.';
         end if;
-        new.confirme_a := least(
-          now() + case when v_debut - now() < interval '24 hours' then interval '3 hours' else interval '12 hours' end,
-          v_debut);
+        new.confirme_a := case
+          when v_debut <= now() then now() + interval '3 hours'
+          else least(now() + case when v_debut - now() < interval '24 hours' then interval '3 hours' else interval '12 hours' end, v_debut)
+        end;
       end if;
     end if;
 
@@ -2386,6 +2386,16 @@ begin
   return new;
 end; $function$;
 
+CREATE OR REPLACE FUNCTION public.heure_courte(p_t time without time zone, p_langue text)
+ RETURNS text
+ LANGUAGE sql
+ STABLE
+AS $function$
+  select case p_langue
+    when 'fr' then to_char(p_t, 'HH24"h"MI')
+    else to_char(p_t, 'HH24:MI') end;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.heure_courte(p_t timestamp with time zone, p_langue text)
  RETURNS text
  LANGUAGE sql
@@ -2612,7 +2622,7 @@ begin
       jsonb_build_object('nom_etablissement', v_lieu, 'titre_mission', v_m.titre,
         'date_mission', public.date_courte(v_date_m, v_langue),
         'horaires', public.heure_courte(v_m.heure_debut, v_langue) || ' - ' || public.heure_courte(v_m.heure_fin, v_langue),
-        'adresse', coalesce(v_m.adresse, ''), 'avantages', coalesce(v_m.articles_offerts, ''),
+        'adresse', coalesce(v_m.adresse, ''), 'avantages', coalesce(v_m.articles_offerts, '[]'::jsonb),
         'lien', 'https://damup.fr/hotesse.html'));
   elsif new.statut = 'refusee' then
     select e.nom, m.date, coalesce(p.langue, 'fr') into v_lieu, v_date_m, v_langue
@@ -2640,7 +2650,6 @@ begin
     perform public.notifier_utilisateur(
       (select etablissement_id from public.missions where id = new.mission_id),
       'notif.confirmee_etab', jsonb_build_object('date', public.date_courte(v_date_m, v_langue)));
-    -- 4.3 présence confirmée (à l'établissement)
     select * into v_m from public.missions where id = new.mission_id;
     perform public.envoyer_mail('presence_confirmee', v_m.etablissement_id,
       jsonb_build_object('titre_mission', v_m.titre, 'date_mission', public.date_courte(v_date_m, v_langue),
@@ -4206,9 +4215,14 @@ CREATE TRIGGER controle_signalement BEFORE INSERT ON public.signalements FOR EAC
 -- handle_new_user -> postgres (EXECUTE)
 -- handle_new_user -> service_role (EXECUTE)
 -- heure_courte -> PUBLIC (EXECUTE)
+-- heure_courte -> PUBLIC (EXECUTE)
+-- heure_courte -> anon (EXECUTE)
 -- heure_courte -> anon (EXECUTE)
 -- heure_courte -> authenticated (EXECUTE)
+-- heure_courte -> authenticated (EXECUTE)
 -- heure_courte -> postgres (EXECUTE)
+-- heure_courte -> postgres (EXECUTE)
+-- heure_courte -> service_role (EXECUTE)
 -- heure_courte -> service_role (EXECUTE)
 -- hotesse_prive -> PUBLIC (EXECUTE)
 -- hotesse_prive -> anon (EXECUTE)
