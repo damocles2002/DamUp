@@ -616,6 +616,9 @@
         <div id="bloc-abonnement"></div>
         <button class="btn btn-sm" style="background:var(--champagne);color:var(--aubergine);margin-top:10px" onclick="ajouterPhotoEtab()">＋ Ajouter des photos</button>
       </div>
+      <div class="pub"><h3>Vidéos du lieu</h3>
+        <div id="videos-etab" style="display:grid;grid-template-columns:1fr;gap:8px"></div>
+      </div>
       <div id="partenaire-suivi" style="text-align:center;margin:14px 0"></div>
       <div style="text-align:center;margin:8px 0 14px"><a style="color:var(--aubergine);cursor:pointer;font-weight:600" onclick="demanderInstallation()">📲 Installer l'application</a></div>
       <div class="pub"><h3>Mes factures</h3><div id="mes-factures" class="vide">Chargement…</div></div>
@@ -638,6 +641,10 @@
     document.getElementById("photos-etab").innerHTML = photos.length
       ? photos.map((p, i) => `<div style="aspect-ratio:4/3;border-radius:10px;background-image:url('${urlPhoto(p)}');background-size:cover;background-position:center;position:relative"><span onclick="supprimerPhotoEtab(${i})" style="position:absolute;top:5px;right:5px;background:rgba(0,0,0,.5);color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer">✕</span></div>`).join("")
       : '<div style="color:var(--gris);font-size:13px">Aucune photo pour le moment.</div>';
+    const videos = e?.videos || [];
+    document.getElementById("videos-etab").innerHTML = videos.length
+      ? videos.map(v => `<video src="${urlPhoto(v)}" controls playsinline style="width:100%;border-radius:10px;background:#000"></video>`).join("")
+      : '<div style="color:var(--gris);font-size:13px">Aucune vidéo pour le moment.</div>';
     afficherBlocAbonnement("bloc-abonnement");
   }
 
