@@ -43,6 +43,9 @@ const MODELES: Record<string, Partial<Record<"hotesse" | "etablissement" | "comm
   rappel_mission: {
     hotesse: { cat: "missions", objet: "Rappel — mission de ce soir, il reste des places", corps: `<p>Bonjour {prenom},</p><p>La mission de ce soir sur DamUp est toujours disponible :</p><ul><li>📅 Samedi 5 décembre 2026</li><li>📍 Paris 8e — 20 rue Quentin Bauchart</li><li>🕰️ Rendez-vous à 23h45</li><li>👠 Tenue élégante, talons obligatoires</li><li>🥂 Boisson offerte</li><li>👥 8 places</li></ul><p>Il reste des places : connectez-vous et postulez maintenant si vous êtes disponible.</p><p>[BOUTON:Postuler maintenant]</p><p>⚠️ Sans au moins 4 photos de bonne qualité, votre candidature ne sera pas visible par l'établissement.</p>` },
   },
+  annonce_mission: {
+    hotesse: { cat: "missions", objet: "Nouvelle mission sur DamUp — {date_mission}", corps: `<p>Bonjour {prenom},</p><p>Une nouvelle mission vient d'être publiée sur DamUp, et elle pourrait vous intéresser.</p><ul><li>📅 {date_mission}</li><li>📍 {nom_etablissement} — {adresse}</li><li>🕰️ {heure}</li><li>🍽️ {avantages}</li><li>👥 {nb_places} places disponibles</li></ul>{note}<p>Connectez-vous dès maintenant sur damup.fr pour consulter la mission et postuler si vous êtes disponible.</p><p>[BOUTON:Voir la mission]</p><p>⚠️ Sans au moins 4 photos de bonne qualité, votre candidature ne sera pas visible par l'établissement.</p>` },
+  },
 
   // ============ 2. Modération ============
   avertissement: {
