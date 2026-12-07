@@ -713,6 +713,9 @@
 
   async function afficherAccueil() {
     contenu.innerHTML = `
+      <div class="pub"><h3>✅ Hôtesses acceptées</h3>
+        <div id="liste-acceptees" class="vide">Chargement…</div>
+      </div>
       <div class="pub"><h3>📷 Accueil : présence du jour</h3>
         <div id="compteur-presences" style="font-size:13px;color:var(--gris);margin-bottom:6px"></div>
         <div id="liste-presences" class="vide">Chargement…</div>
@@ -725,8 +728,33 @@
         <div id="liste-a-confirmer" class="vide">Chargement…</div>
       </div>`;
     chargerPresences();
+    chargerAcceptees();
     chargerAConfirmer();
     abonnerPresences();
+  }
+
+  async function chargerAcceptees() {
+    const zone = document.getElementById("liste-acceptees");
+    if (!zone) return;
+    const { data: cands } = await db.from("candidatures")
+      .select("id, hotesses(prenom, photos), missions(date, heure_debut)")
+      .eq("statut", "acceptee")
+      .eq("annulation", false);
+    const { data: mesMissions } = await db.from("missions").select("id").eq("etablissement_id", user.id);
+    const mesIds = new Set((mesMissions || []).map(m => m.id));
+    const liste = (cands || []).filter(c => mesIds.has(c.mission_id));
+    zone.innerHTML = liste.length
+      ? liste.map(c => {
+          const h = c.hotesses;
+          const photo = urlPhoto(h?.photos?.[0]);
+          const d = c.missions?.date ? new Date(c.missions.date + "T00:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "";
+          const he = c.missions?.heure_debut ? c.missions.heure_debut.slice(0, 5) : "";
+          return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F1E9DA">
+            <div style="width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--champagne);flex-shrink:0">${photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover">` : esc((h?.prenom || "?")[0])}</div>
+            <div style="flex:1;min-width:0"><b>${esc(h?.prenom || "?")}</b><div style="font-size:11px;color:var(--gris)">${d}${he ? " · " + he + "h" : ""}</div></div>
+          </div>`;
+        }).join("")
+      : '<div style="color:var(--gris);font-size:12.5px">Aucune hôtesse acceptée pour le moment.</div>';
   }
 
   async function chargerAConfirmer() {
