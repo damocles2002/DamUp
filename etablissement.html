@@ -648,7 +648,7 @@
       : '<div style="color:var(--gris);font-size:13px">Aucune photo pour le moment.</div>';
     const videos = e?.videos || [];
     document.getElementById("videos-etab").innerHTML = videos.length
-      ? videos.map(v => `<video src="${urlPhoto(v)}" controls playsinline style="width:100%;border-radius:10px;background:#000"></video>`).join("")
+      ? videos.map((v, i) => `<div style="position:relative"><video src="${urlPhoto(v)}" controls playsinline style="width:100%;border-radius:10px;background:#000"></video><span onclick="supprimerVideoEtab(${i})" title="Retirer" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer">✕</span></div>`).join("")
       : '<div style="color:var(--gris);font-size:13px">Aucune vidéo pour le moment.</div>';
     afficherBlocAbonnement("bloc-abonnement");
   }
@@ -696,6 +696,14 @@
     photos.splice(i, 1);
     await db.from("etablissements").update({ photos }).eq("id", user.id);
     etab.photos = photos;
+    chargerProfilEtab();
+  }
+
+  async function supprimerVideoEtab(i) {
+    const videos = [...(etab?.videos || [])];
+    videos.splice(i, 1);
+    await db.from("etablissements").update({ videos }).eq("id", user.id);
+    etab.videos = videos;
     chargerProfilEtab();
   }
 
