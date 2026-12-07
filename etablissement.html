@@ -254,7 +254,12 @@
   function afficherApercuMedias() {
     const zone = document.getElementById("apercu-medias");
     if (!zone) return;
-    zone.innerHTML = mediasEnCours.map(m => `<div style="width:60px;height:60px;border-radius:10px;background-image:url('${urlPhoto(m)}');background-size:cover;background-position:center"></div>`).join("");
+    zone.innerHTML = mediasEnCours.map((m, i) => `<div style="width:60px;height:60px;border-radius:10px;background-image:url('${urlPhoto(m)}');background-size:cover;background-position:center;position:relative"><span onclick="supprimerMediaMission(${i})" title="Retirer" style="position:absolute;top:3px;right:3px;background:rgba(0,0,0,.6);color:#fff;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer">✕</span></div>`).join("");
+  }
+
+  function supprimerMediaMission(i) {
+    mediasEnCours.splice(i, 1);
+    afficherApercuMedias();
   }
 
   async function publierMission() {
