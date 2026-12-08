@@ -308,11 +308,17 @@
       .eq("annulation", false);
     const parMission = {};
     (cands || []).forEach(c => { (parMission[c.mission_id] = parMission[c.mission_id] || []).push(c); });
+    const ligneStatut = (liste, lib, bg, fg) => liste.length
+      ? `<div class="meta" style="font-weight:600;background:${bg};color:${fg};border-radius:8px;padding:6px 8px;margin-top:6px">${lib} (${liste.length}) : ${liste.map(c => esc((c.hotesses || {}).prenom || "?")).join(", ")}</div>`
+      : "";
     zone.innerHTML = data.map(m => {
       const acc = parMission[m.id] || [];
-      const acceptees = acc.length
-        ? `<div class="meta" style="color:#1E7A3C;font-weight:600;background:#E7F5EC;border-radius:8px;padding:6px 8px;margin-top:6px">✅ Acceptées (${acc.length}) : ${acc.map(c => esc((c.hotesses || {}).prenom || "?")).join(", ")}</div>`
-        : "";
+      const confirmees = acc.filter(c => c.statut === "confirmee");
+      const attente = acc.filter(c => c.statut === "acceptee");
+      const expirees = acc.filter(c => c.statut === "expiree");
+      const acceptees = ligneStatut(confirmees, "✅ Confirmées", "#E7F5EC", "#1E7A3C")
+        + ligneStatut(attente, "⏳ En attente de confirmation", "#FDF3E7", "#B06A00")
+        + ligneStatut(expirees, "❌ N'ont pas confirmé", "#FBE4E1", "#B03A2E");
       return `
       <div class="mission">
         <div class="t"><h4>📅 ${formatDate(m.date)} · ${formatHeure(m.heure_debut)}–${formatHeure(m.heure_fin)}</h4>

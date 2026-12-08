@@ -46,6 +46,9 @@ const MODELES: Record<string, Partial<Record<"hotesse" | "etablissement" | "comm
   annonce_mission: {
     hotesse: { cat: "missions", objet: "Nouvelle mission sur DamUp — {date_mission}", corps: `<p>Bonjour {prenom},</p><p>Une nouvelle mission vient d'être publiée sur DamUp, et elle pourrait vous intéresser.</p><ul><li>📅 {date_mission}</li><li>📍 {nom_etablissement} — {adresse}</li><li>🕰️ {heure}</li><li>🍽️ {avantages}</li><li>👥 {nb_places} places disponibles</li></ul>{note}<p>Connectez-vous dès maintenant sur damup.fr pour consulter la mission et postuler si vous êtes disponible.</p><p>[BOUTON:Voir la mission]</p><p>⚠️ Sans au moins 4 photos de bonne qualité, votre candidature ne sera pas visible par l'établissement.</p>` },
   },
+  rappel_confirmation: {
+    hotesse: { cat: "missions", objet: "Rappel — confirmez votre venue", corps: `<p>Bonjour {prenom},</p><p>Vous avez été acceptée pour une mission DamUp, mais vous n'avez pas encore confirmé votre venue.</p><p>Il vous reste jusqu'à <b>{heure}</b> pour confirmer.</p><p>Connectez-vous sur damup.fr et confirmez pour réserver votre place.</p><p>[BOUTON:Confirmer ma venue]</p><p>Si vous ne confirmez pas avant ce délai, votre place sera remise en jeu.</p>` },
+  },
 
   // ============ 2. Modération ============
   avertissement: {

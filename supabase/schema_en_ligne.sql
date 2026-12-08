@@ -1611,9 +1611,10 @@ begin
         if v_pris >= v_m.nb_hotesses then
           raise exception 'Toutes les places de cette mission sont déjà prises.';
         end if;
+        -- délai de confirmation : 48 h (ou 6 h si la mission a déjà commencé)
         new.confirme_a := case
-          when v_debut <= now() then now() + interval '3 hours'
-          else least(now() + case when v_debut - now() < interval '24 hours' then interval '3 hours' else interval '12 hours' end, v_debut)
+          when v_debut <= now() then now() + interval '6 hours'
+          else least(now() + interval '48 hours', v_debut)
         end;
       end if;
     end if;
@@ -3413,21 +3414,28 @@ CREATE OR REPLACE FUNCTION public.taches_auto()
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
+declare
+  r record;
 begin
-  -- rappel quand il reste 1 h ou moins pour confirmer
-  with a_rappeler as (
-    update public.candidatures c set rappel_envoye = true
-     where c.statut = 'acceptee' and not c.annulation and not c.rappel_envoye
-       and c.confirme_a > now() and c.confirme_a - now() <= interval '1 hour'
-    returning c.hotesse_id, c.confirme_a
-  )
-  insert into public.notifications (user_id, message, cle, params)
-  select r.hotesse_id,
-         public.traduire('notif.rappel_confirmation', coalesce(p.langue, 'fr'),
-           jsonb_build_object('heure', public.heure_courte(r.confirme_a, coalesce(p.langue, 'fr')))),
-         'notif.rappel_confirmation',
-         jsonb_build_object('heure', public.heure_courte(r.confirme_a, coalesce(p.langue, 'fr')))
-    from a_rappeler r join public.profiles p on p.id = r.hotesse_id;
+  -- rappel confirmation (1 h avant expiration) : notification push + e-mail
+  for r in
+    select c.hotesse_id, c.confirme_a, coalesce(p.langue, 'fr') as langue
+    from public.candidatures c join public.profiles p on p.id = c.hotesse_id
+    where c.statut = 'acceptee' and not c.annulation and not c.rappel_envoye
+      and c.confirme_a > now() and c.confirme_a - now() <= interval '1 hour'
+  loop
+    update public.candidatures set rappel_envoye = true
+     where hotesse_id = r.hotesse_id and statut = 'acceptee' and not rappel_envoye;
+    insert into public.notifications (user_id, message, cle, params)
+    values (r.hotesse_id,
+            public.traduire('notif.rappel_confirmation', r.langue,
+              jsonb_build_object('heure', public.heure_courte(r.confirme_a, r.langue))),
+            'notif.rappel_confirmation',
+            jsonb_build_object('heure', public.heure_courte(r.confirme_a, r.langue)));
+    perform public.envoyer_mail('rappel_confirmation', r.hotesse_id,
+      jsonb_build_object('heure', public.heure_courte(r.confirme_a, r.langue),
+                         'lien', 'https://damup.fr/hotesse.html'));
+  end loop;
 
   -- acceptations non confirmées à temps
   update public.candidatures set statut = 'expiree'
