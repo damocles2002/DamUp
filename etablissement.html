@@ -302,16 +302,29 @@
     const zone = document.getElementById("liste-missions");
     if (!zone) return;
     if (!data || !data.length) { zone.innerHTML = '<div class="vide">Aucune mission publiée pour l\'instant.</div>'; return; }
-    zone.innerHTML = data.map(m => `
+    const { data: cands } = await db.from("candidatures")
+      .select("mission_id, statut, hotesses(prenom)")
+      .in("statut", ["acceptee", "confirmee", "expiree"])
+      .eq("annulation", false);
+    const parMission = {};
+    (cands || []).forEach(c => { (parMission[c.mission_id] = parMission[c.mission_id] || []).push(c); });
+    zone.innerHTML = data.map(m => {
+      const acc = parMission[m.id] || [];
+      const acceptees = acc.length
+        ? `<div class="meta" style="color:#1E7A3C;font-weight:600;background:#E7F5EC;border-radius:8px;padding:6px 8px;margin-top:6px">✅ Acceptées (${acc.length}) : ${acc.map(c => esc((c.hotesses || {}).prenom || "?")).join(", ")}</div>`
+        : "";
+      return `
       <div class="mission">
         <div class="t"><h4>📅 ${formatDate(m.date)} · ${formatHeure(m.heure_debut)}–${formatHeure(m.heure_fin)}</h4>
           <span class="badge badge-aubergine">${m.statut}</span></div>
         <div class="meta">📍 ${esc(m.adresse)} · ${m.nb_hotesses} hôtesse(s) · ${(m.articles_offerts||[]).map(a=>LIBELLES_ARTICLES[a]||a).join(", ")}</div>
         ${m.note ? `<div class="meta" style="white-space:pre-line">📝 ${esc(m.note)}</div>` : ""}
+        ${acceptees}
         <button class="btn btn-sm" style="background:var(--champagne);color:var(--aubergine)" onclick="modifierNoteMission('${m.id}')">📝 Modifier la note</button>
         ${m.statut === "ouverte" ? `<button class="btn btn-sm" style="background:#FBE4E1;color:var(--danger)" onclick="annulerMission('${m.id}')">Annuler</button>` : ""}
         <button class="btn btn-sm" style="background:#fff;border:1px solid #E4D8C2;color:var(--danger)" onclick="supprimerMission('${m.id}')">🗑 Supprimer</button>
-      </div>`).join("");
+      </div>`;
+    }).join("");
   }
 
   async function supprimerMission(id) {
