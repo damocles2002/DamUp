@@ -93,6 +93,14 @@ async function ouvrirConversation(missionId, hotesseId, nom, photo) {
   chargerConversation();
 }
 
+function _fmtDateMsg(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  const hh = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  const aujourd = new Date().toDateString() === d.toDateString();
+  return aujourd ? hh : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + " " + hh;
+}
+
 async function chargerConversation() {
   if (!_convOuverte) return;
   const { data: { user } } = await auth.getUser();
@@ -116,7 +124,7 @@ async function chargerConversation() {
     const dern = dernierMoi && m.id === dernierMoi.id;
     return `<div style="display:flex;justify-content:${moi(m) ? "flex-end" : "flex-start"}">
       <div style="max-width:75%;background:${moi(m) ? "var(--aubergine)" : "#F4E8D6"};color:${moi(m) ? "#fff" : "var(--aubergine)"};border-radius:14px;padding:9px 13px;font-size:13.5px;white-space:pre-line">${esc(m.contenu || "")}${m.photo_url ? `<br><img src="${urlPhotoMsg[m.id] || ""}" style="max-width:180px;border-radius:10px;margin-top:6px">` : ""}
-        ${dernierMoi && dern ? `<div style="font-size:10px;opacity:.7;text-align:right;margin-top:3px">${m.lu_a ? "Vu" : "Envoyé"}</div>` : ""}
+        <div style="font-size:10px;opacity:.6;text-align:right;margin-top:3px">${_fmtDateMsg(m.created_at)}${dernierMoi && dern ? " · " + (m.lu_a ? "Vu" : "Envoyé") : ""}</div>
       </div>
     </div>`;
   }).join("") : '<div class="vide" style="width:100%">Commencez la conversation.</div>';
