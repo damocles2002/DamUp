@@ -14,7 +14,7 @@ async function _mesConversations() {
   if (estEtab) {
     const { data: cands } = await db.from("candidatures")
       .select("mission_id, hotesse_id, missions(date, heure_debut, heure_fin), hotesses(prenom, photos)")
-      .in("statut", ["acceptee", "confirmee"])
+      .in("statut", ["en_attente", "acceptee", "confirmee", "refusee", "expiree"])
       .eq("annulation", false);
     const { data: mesMissions } = await db.from("missions").select("id").eq("etablissement_id", user.id);
     const ids = new Set((mesMissions || []).map(m => m.id));
@@ -27,7 +27,7 @@ async function _mesConversations() {
     const { data: cands } = await db.from("candidatures")
       .select("mission_id, hotesse_id, missions(date, heure_debut, heure_fin, etablissements(nom, photos))")
       .eq("hotesse_id", user.id)
-      .in("statut", ["acceptee", "confirmee"])
+      .in("statut", ["en_attente", "acceptee", "confirmee", "refusee", "expiree"])
       .eq("annulation", false);
     return (cands || []).map(c => ({
       mission_id: c.mission_id, hotesse_id: c.hotesse_id,

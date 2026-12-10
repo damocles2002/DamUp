@@ -326,11 +326,43 @@
         <div class="meta">📍 ${esc(m.adresse)} · ${m.nb_hotesses} hôtesse(s) · ${(m.articles_offerts||[]).map(a=>LIBELLES_ARTICLES[a]||a).join(", ")}</div>
         ${m.note ? `<div class="meta" style="white-space:pre-line">📝 ${esc(m.note)}</div>` : ""}
         ${acceptees}
+        <button class="btn btn-primaire btn-block btn-sm" style="margin-top:8px" onclick="ouvrirCandidaturesMission('${m.id}')">👥 Voir les candidates</button>
         <button class="btn btn-sm" style="background:var(--champagne);color:var(--aubergine)" onclick="modifierNoteMission('${m.id}')">📝 Modifier la note</button>
         ${m.statut === "ouverte" ? `<button class="btn btn-sm" style="background:#FBE4E1;color:var(--danger)" onclick="annulerMission('${m.id}')">Annuler</button>` : ""}
         <button class="btn btn-sm" style="background:#fff;border:1px solid #E4D8C2;color:var(--danger)" onclick="supprimerMission('${m.id}')">🗑 Supprimer</button>
       </div>`;
     }).join("");
+  }
+
+  async function ouvrirCandidaturesMission(missionId) {
+    const { data: cands } = await db.from("candidatures")
+      .select("id, statut, annulation, hotesses(prenom, age, photos), missions(date, heure_debut)")
+      .eq("mission_id", missionId)
+      .order("created_at");
+    const m = (cands && cands[0]) ? cands[0].missions : null;
+    const titre = m?.date ? "Candidates — " + new Date(m.date + "T00:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "Candidates";
+    const LIB = { en_attente: ["⏳ En attente", "#FDF3E7", "#B06A00"], acceptee: ["✅ Acceptée", "#E7F5EC", "#1E7A3C"], confirmee: ["✅ Confirmée", "#E7F5EC", "#1E7A3C"], refusee: ["❌ Refusée", "#FBE4E1", "#B03A2E"], expiree: ["⏳ Expirée", "#FDF3E7", "#B06A00"] };
+    const modal = document.createElement("div");
+    modal.id = "modal-candidates";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:997";
+    modal.innerHTML = `
+      <div style="background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:430px;max-height:90vh;overflow-y:auto;padding:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h3 style="font-family:var(--font-titre);font-size:18px">👥 ${titre}</h3>
+          <button style="background:none;border:none;font-size:20px;cursor:pointer" onclick="document.getElementById('modal-candidates').remove()">✕</button>
+        </div>
+        ${cands && cands.length ? cands.map(c => {
+          const h = c.hotesses;
+          const photo = urlPhoto(h?.photos?.[0]);
+          const l = LIB[c.statut] || ["", "#EEE", "#666"];
+          return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F1E9DA;cursor:pointer" onclick="ouvrirFicheCandidate('${c.id}')">
+            <div style="width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--champagne);flex-shrink:0">${photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover">` : esc((h?.prenom||"?")[0])}</div>
+            <div style="flex:1;min-width:0"><b>${esc(h?.prenom || "?")}${h?.age ? ", " + h.age : ""}</b><div style="font-size:11px;color:var(--gris)">Cliquez pour voir le profil</div></div>
+            <span style="font-size:11px;background:${l[1]};color:${l[2]};padding:3px 8px;border-radius:20px;white-space:nowrap">${l[0]}</span>
+          </div>`;
+        }).join("") : '<div style="color:var(--gris);font-size:13px;padding:20px 0">Aucune candidate pour le moment.</div>'}
+      </div>`;
+    document.body.appendChild(modal);
   }
 
   async function supprimerMission(id) {
