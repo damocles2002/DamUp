@@ -49,6 +49,9 @@ const MODELES: Record<string, Partial<Record<"hotesse" | "etablissement" | "comm
   rappel_confirmation: {
     hotesse: { cat: "missions", objet: "Rappel — confirmez votre venue", corps: `<p>Bonjour {prenom},</p><p>Vous avez été acceptée pour une mission DamUp, mais vous n'avez pas encore confirmé votre venue.</p><p>Il vous reste jusqu'à <b>{heure}</b> pour confirmer.</p><p>Connectez-vous sur damup.fr et confirmez pour réserver votre place.</p><p>[BOUTON:Confirmer ma venue]</p><p>Si vous ne confirmez pas avant ce délai, votre place sera remise en jeu.</p>` },
   },
+  annonce_emploi: {
+    hotesse: { cat: "missions", objet: "Offre — 3 postes de chef de rang", corps: `<p>Bonjour {prenom},</p><p>Grâce à un partenaire de DamUp, un restaurant-club met à notre disposition <b>trois postes de chef de rang</b>.</p><p>Celles qui connaissent le métier et qui souhaiteraient y travailler, merci de me répondre à cet e-mail.</p><p>Merci et bonne journée,<br>L'équipe DamUp</p>` },
+  },
 
   // ============ 2. Modération ============
   avertissement: {
