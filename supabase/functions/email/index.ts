@@ -52,6 +52,9 @@ const MODELES: Record<string, Partial<Record<"hotesse" | "etablissement" | "comm
   annonce_emploi: {
     hotesse: { cat: "missions", objet: "Offre — 3 postes de chef de rang", corps: `<p>Bonjour {prenom},</p><p>Grâce à un partenaire de DamUp, un restaurant-club met à notre disposition <b>trois postes de chef de rang</b>.</p><p>Celles qui connaissent le métier et qui souhaiteraient y travailler, merci de me répondre à cet e-mail.</p><p>Merci et bonne journée,<br>L'équipe DamUp</p>` },
   },
+  soutien_instagram: {
+    hotesse: { cat: "missions", objet: "🍸 Aidez-nous à lancer Le Barreau des Barmans", corps: `<p>Bonjour {prenom},</p><p>Nous venons de créer notre compte Instagram <b>Le Barreau des Barmans</b> et nous avons besoin de votre coup de pouce !</p><p>Merci de :</p><ol><li><b>Suivre</b> le compte ;</li><li><b>Aimer</b> la dernière publication ;</li><li><b>Laisser un petit commentaire</b>.</li></ol><p>👉 Lien direct : https://www.instagram.com/le_barreau_des_barmans/</p><p>Votre soutien nous aide énormément. Merci et bonne journée !<br>L'équipe DamUp</p>` },
+  },
 
   // ============ 2. Modération ============
   avertissement: {
