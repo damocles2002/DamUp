@@ -55,6 +55,9 @@ const MODELES: Record<string, Partial<Record<"hotesse" | "etablissement" | "comm
   soutien_instagram: {
     hotesse: { cat: "missions", objet: "🍸 Aidez-nous à lancer Le Barreau des Barmans", corps: `<p>Bonjour {prenom},</p><p>Nous venons de créer notre compte Instagram <b>Le Barreau des Barmans</b> et nous avons besoin de votre coup de pouce !</p><p>Merci de :</p><ol><li><b>Suivre</b> le compte ;</li><li><b>Aimer</b> la dernière publication ;</li><li><b>Laisser un petit commentaire</b>.</li></ol><p>👉 Lien direct : https://www.instagram.com/le_barreau_des_barmans/</p><p>Votre soutien nous aide énormément. Merci et bonne journée !<br>L'équipe DamUp</p>` },
   },
+  promo_video: {
+    hotesse: { cat: "missions", objet: "📹 Publiez cette vidéo sur Instagram !", corps: `<p>Bonjour {prenom},</p><p>Pour promouvoir notre compte Instagram <b>Le Barreau des Barmans</b>, nous vous demandons de publier cette vidéo sur votre compte Instagram.</p><p>📥 <b>Téléchargez la vidéo ici :</b><br><a href="{lien_video}">{lien_video}</a></p><p>Puis :</p><ol><li>Publiez-la sur votre compte ;</li><li><b>Taguez</b> le compte <b>@le_barreau_des_barmans</b>.</li></ol><p>Merci pour votre aide ! 🙏<br>L'équipe DamUp</p>` },
+  },
 
   // ============ 2. Modération ============
   avertissement: {
